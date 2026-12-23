@@ -64,8 +64,8 @@ export const STATS = {
 };
 
 export const CURATORS = [
-  { name: "Aanya", role: "Lead Interior Designer", bio: "Merges timeless classic proportions with sharp contemporary lines and custom profile lighting." },
-  { name: "Isha", role: "Lead Frontend & Tech Architect", bio: "Transforms spatial concepts into high-performance digital experiences with zero layout shifts." },
+  { name: "Vansh", role: "Lead Interior Designer", bio: "Merges timeless classic proportions with sharp contemporary lines and custom profile lighting." },
+  { name: "Ridham", role: "Lead Frontend & Tech Architect", bio: "Transforms spatial concepts into high-performance digital experiences with zero layout shifts." },
 ];
 
 export const SERVICES = [
@@ -208,29 +208,29 @@ export const STANDARDS = [
   { title: "Bespoke Customisation", desc: "Zero cookie-cutter templates. Every layout, millwork detail and fixture is drawn from scratch for your space." },
   { title: "Timeline Discipline", desc: "Structured project dashboards with weekly milestone audits keep handover punctual." },
   { title: "Transparent Commercials", desc: "Detailed bill of quantities with no hidden markups. Engineering value is optimised without sacrificing elegance." },
-  { title: "Technical Mastery", desc: "Led by designer Aanya and structural engineers experienced in structural alterations and MEP networks." },
+  { title: "Technical Mastery", desc: "Led by designer Vansh and structural engineers experienced in structural alterations and MEP networks." },
   { title: "Five-Year Legacy", desc: "Turnkey residences, penthouses and corporate headquarters across major Indian metros." },
 ];
 
 export const STEPS = [
-  { title: "Architectural Consultation", image: "1618221195710-dd6b41faaea6", desc: "An in-depth conversation with lead designer Aanya on your spatial requirements, lifestyle, aesthetic sensibilities and budget." },
+  { title: "Architectural Consultation", image: "1618221195710-dd6b41faaea6", desc: "An in-depth conversation with lead designer Vansh on your spatial requirements, lifestyle, aesthetic sensibilities and budget." },
   { title: "Schematic Planning & Layouts", image: "1600585154526-990dced4db0d", desc: "Precision 2D floor plans, spatial zoning, mechanical routing, material boards and structured project milestones." },
   { title: "3D Visualisation & Sampling", image: "1613977257363-707ba9348227", desc: "Photorealistic 3D walkthroughs, then hands-on marble, veneer and brass selection at partner galleries in Mumbai and Delhi." },
-  { title: "On-site Execution & Supervision", image: "1581858726788-75bc0f6a952d", desc: "Execution led by dedicated site managers under Aanya's oversight, with immaculate joinery and no tolerance for deviation." },
+  { title: "On-site Execution & Supervision", image: "1581858726788-75bc0f6a952d", desc: "Execution led by dedicated site managers under Vansh's oversight, with immaculate joinery and no tolerance for deviation." },
   { title: "Commissioning & Handover", image: "1616594039964-ae9021a400a0", desc: "Full quality audit, deep cleaning, white-glove styling and final key handover, delivered on time." },
 ];
 
 export const TESTIMONIALS = [
-  { name: "Vikram & Shalini Malhotra", role: "Private villa owners", place: "Alibaug Villa Residence", quote: "Working with lead designer Aanya was a masterclass in collaboration. She turned our coastal property into an architectural sanctuary, and the handover arrived precisely on schedule." },
+  { name: "Vikram & Shalini Malhotra", role: "Private villa owners", place: "Alibaug Villa Residence", quote: "Working with lead designer Vansh was a masterclass in collaboration. Vansh turned our coastal property into an architectural sanctuary, and the handover arrived precisely on schedule." },
   { name: "Rohan Sen", role: "Chief Executive, Synergy Tech", place: "Bangalore HQ", quote: "Our headquarters demanded brand prestige and real acoustic focus. AURA delivered biophilic layouts, custom boardroom tables and private executive suites with no compromises." },
   { name: "Dr. Ananya Goel", role: "Penthouse owner", place: "Mumbai Penthouse", quote: "The penthouse exceeded every benchmark. Italian charcoal marble, concealed profile lighting and custom furniture that look straight out of a design journal." },
   { name: "Kabir & Meera Dev", role: "Private duplex owners", place: "Delhi NCR Duplex", quote: "From first consultation to white-glove handover, the professionalism was immaculate. The kitchen is a chef's dream and the double-height salon is breathtaking." },
 ];
 
 export const FAQS = [
-  { q: "What is AURA's core design signature?", a: "Monolithic modern luxury: Italian marble, dark smoked oak, architectural brass profiles and concealed ambient lighting. Lead designer Aanya tailors every design language to your space and lifestyle." },
+  { q: "What is AURA's core design signature?", a: "Monolithic modern luxury: Italian marble, dark smoked oak, architectural brass profiles and concealed ambient lighting. Lead designer Vansh tailors every design language to your space and lifestyle." },
   { q: "How long does a turnkey residence take?", a: "Turnkey luxury penthouses typically take 75 to 90 days. Custom villas and corporate headquarters generally span 120 to 180 days. A binding milestone schedule is signed before execution begins." },
-  { q: "Who supervises daily site operations?", a: "A dedicated on-site project engineer oversees daily installation, with direct design audits by lead designer Aanya. Clients receive weekly photo dashboards tracking progress." },
+  { q: "Who supervises daily site operations?", a: "A dedicated on-site project engineer oversees daily installation, with direct design audits by lead designer Vansh. Clients receive weekly photo dashboards tracking progress." },
   { q: "Do you provide 3D walkthroughs before procurement?", a: "Yes. Photorealistic 3D walkthroughs and material sampling boards are finalised in stage three, before any materials are procured or demolition begins." },
   { q: "Can clients select marble slabs and hardware themselves?", a: "Yes. We arrange curated visits to partner stone and hardware galleries in Mumbai, Delhi and Bangalore to hand-select bookmatches, veneers and lighting." },
   { q: "Is there a fee for the first consultation?", a: "No. The initial discussion and feasibility review is complimentary, covering your aspirations, floor plans, budget and timeline." },
