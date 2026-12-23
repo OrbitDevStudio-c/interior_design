@@ -1,159 +1,65 @@
-import React from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, Sofa, ChefHat, Bed, Briefcase, Building, Layers, Lightbulb, Palette } from "lucide-react";
-import MagneticButton from "./MagneticButton";
-
-const SERVICES = [
-  {
-    num: "01",
-    title: "LIVING ROOM ARCHITECTURE",
-    desc: "Curating expansive social volumes that capture personality through custom Italian marble backings, bespoke modular seating, and ambient cove lighting.",
-    icon: Sofa,
-  },
-  {
-    num: "02",
-    title: "MODULAR KITCHEN & DINING",
-    desc: "Fusing German engineering, monolithic marble islands, handleless cabinetry, and chef-grade appliance integration for culinary living.",
-    icon: ChefHat,
-  },
-  {
-    num: "03",
-    title: "BEDROOM SANCTUARY SUITES",
-    desc: "Sculpting tranquil private retreats featuring fluted oak acoustic walls, custom dressing lounges, and warm low-glare perimeter lighting.",
-    icon: Bed,
-  },
-  {
-    num: "04",
-    title: "EXECUTIVE OFFICE INTERIORS",
-    desc: "Designing high-performance collaborative workspaces, private boardrooms, and sound-engineered pods that embody corporate prestige.",
-    icon: Briefcase,
-  },
-  {
-    num: "05",
-    title: "COMMERCIAL & HOSPITALITY",
-    desc: "Creating experiential commercial environments for luxury retail showrooms, restaurants, and private hospitality lounges.",
-    icon: Building,
-  },
-  {
-    num: "06",
-    title: "BESPOKE OBJECT & FURNITURE",
-    desc: "Custom furniture pieces sculpted from seasoned oak, patinated brass, hand-picked marble, and Belgian linen upholstery.",
-    icon: Palette,
-  },
-  {
-    num: "07",
-    title: "ARCHITECTURAL FALSE CEILING",
-    desc: "Multi-layered floating ceiling plans concealing HVAC ducts, high-fidelity sound networks, and micro magnetic track profiles.",
-    icon: Layers,
-  },
-  {
-    num: "08",
-    title: "ATMOSPHERIC LIGHTING DESIGN",
-    desc: "Engineering layered lighting topologies that shape spatial depth, accentuate architectural textures, and adapt between day and night.",
-    icon: Lightbulb,
-  },
-];
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { Heading, Reveal } from "./ui/Reveal";
+import Picture from "./ui/Picture";
+import { SERVICES } from "../data/content";
+import { fadeUp, stagger } from "../lib/motion";
 
 export default function Services({ onOpenContact }) {
   return (
-    <section id="services" className="py-24 sm:py-36 bg-[#0b0b0b] relative overflow-hidden hairline-b">
-      
-      {/* Background Giant Ghost Chapter Typography */}
-      <div className="absolute top-10 right-4 chapter-number-ghost text-[14vw]">
-        03
-      </div>
-
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 relative z-10">
-        
-        {/* Chapter Eyebrow */}
-        <div className="flex items-center gap-3 mb-6">
-          <span className="chapter-tag">
-            CHAPTER III &bull; 03 / SERVICES
-          </span>
-          <span className="w-12 h-[1px] bg-[#c49678]/40" />
-          <span className="text-[10px] tracking-[0.2em] text-[#777] uppercase">
-            DISCIPLINE OF CRAFT
-          </span>
-        </div>
-
-        {/* Display Title */}
-        <div className="mb-14 sm:mb-20 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+    <section id="services" className="section bg-ink text-ivory on-dark">
+      <div className="shell">
+        <div className="grid items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <h2 className="display-title text-3xl sm:text-5xl md:text-7xl lg:text-[5rem] text-white">
-              THE DISCIPLINE OF{" "}
-              <span className="text-copper-gradient font-light italic">
-                CRAFT.
-              </span>
-            </h2>
+            <Reveal as="p" className="eyebrow mb-8 text-gold">Services</Reveal>
+            <Heading lines={["The discipline", <>of <em>craft.</em></>]} />
           </div>
-          <div className="lg:col-span-4 lg:text-right">
-            <p className="text-xs sm:text-sm text-[#888] font-light leading-relaxed">
-              From spatial structural planning to bespoke handcrafted joinery, we orchestrate the complete design lifecycle.
-            </p>
-          </div>
+          <Reveal as="p" className="text-lg font-light text-ivory/70 lg:col-span-4">
+            From spatial planning to handcrafted joinery, we orchestrate the complete design lifecycle.
+          </Reveal>
         </div>
 
-        {/* Services List Rows (Nabil Issa Style) */}
-        <div className="hairline-t">
-          {SERVICES.map((service, idx) => {
-            const Icon = service.icon;
-            return (
-              <motion.div
-                key={service.num}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.5, delay: idx * 0.05 }}
-                className="group py-8 sm:py-10 hairline-b flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all duration-300 hover:bg-[#121212] px-4 sm:px-6 cursor-default"
-              >
-                {/* Number & Title */}
-                <div className="flex items-baseline gap-6 md:w-5/12">
-                  <span className="font-mono text-xs sm:text-sm text-[#c49678] font-medium">
-                    {service.num}
+        <motion.ul
+          variants={stagger(0.08)}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "0px 0px -5% 0px", amount: 0.05 }}
+          className="mt-16 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:mt-20 xl:grid-cols-4"
+        >
+          {SERVICES.map((service, i) => (
+            <motion.li key={service.title} variants={fadeUp} className="group xl:even:translate-y-12">
+              <button type="button" onClick={onOpenContact} className="block w-full text-left">
+                <span className="relative block aspect-[4/5] overflow-hidden">
+                  <Picture
+                    id={service.image}
+                    alt=""
+                    sizes="(min-width:1280px) 23vw, (min-width:640px) 46vw, 92vw"
+                    className="transition duration-[1.4s] ease-luxe group-hover:scale-110"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/10 to-transparent" />
+                  <span className="absolute inset-4 border border-gold/0 transition-all duration-700 ease-luxe group-hover:inset-3 group-hover:border-gold/70 group-focus-within:border-gold/70" />
+                  <span className="absolute top-6 left-6 text-xs tracking-[0.2em]">0{i + 1}</span>
+                  <span className="absolute right-6 bottom-6 grid h-11 w-11 place-items-center bg-gold text-ink transition-transform duration-500 ease-luxe group-hover:rotate-45">
+                    <ArrowUpRight size={18} />
                   </span>
-                  <h3 className="display-title text-lg sm:text-2xl text-white group-hover:text-[#c49678] transition-colors">
-                    {service.title}
-                  </h3>
-                </div>
+                </span>
+                <span className="mt-5 block font-heading text-xl font-normal">{service.title}</span>
+                <span className="mt-2 block text-[0.95rem] leading-relaxed font-light text-ivory/65">{service.desc}</span>
+                <span className="sr-only">Enquire about this service</span>
+              </button>
+            </motion.li>
+          ))}
+        </motion.ul>
 
-                {/* Description */}
-                <div className="md:w-6/12">
-                  <p className="text-xs sm:text-sm text-[#777] font-light leading-relaxed group-hover:text-[#bbb] transition-colors">
-                    {service.desc}
-                  </p>
-                </div>
-
-                {/* Icon Action Indicator */}
-                <div className="md:w-1/12 flex md:justify-end items-center">
-                  <div className="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center text-[#777] group-hover:border-[#c49678] group-hover:text-[#c49678] group-hover:scale-110 transition-all">
-                    <Icon size={14} />
-                  </div>
-                </div>
-
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Bottom Callout */}
-        <div className="mt-16 sm:mt-20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 p-8 bg-[#121212] hairline-all luxury-card-shine">
-          <div>
-            <span className="chapter-tag text-[9px] block mb-1">TURNKEY ARCHITECTURAL SCOPE</span>
-            <h4 className="text-sm font-semibold text-white tracking-wider uppercase">
-              NEED BESPOKE SPATIAL CONSULTATION FOR YOUR UPCOMING PROPERTY?
-            </h4>
-          </div>
-          <MagneticButton
-            onClick={onOpenContact}
-            className="pill-btn-copper text-xs shrink-0"
-          >
-            <span>INQUIRE FOR YOUR PROPERTY</span>
-            <ArrowRight size={14} />
-          </MagneticButton>
-        </div>
-
+        <Reveal className="mt-20 flex flex-col items-start justify-between gap-6 border-t border-ivory/15 pt-10 md:flex-row md:items-center xl:mt-32">
+          <p className="max-w-xl font-heading text-2xl font-light">
+            Need a spatial consultation for your upcoming property?
+          </p>
+          <button type="button" onClick={onOpenContact} className="btn btn-gold">
+            Enquire now <ArrowRight size={15} />
+          </button>
+        </Reveal>
       </div>
-
     </section>
   );
 }

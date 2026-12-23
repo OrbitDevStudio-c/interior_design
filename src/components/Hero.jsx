@@ -1,190 +1,155 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, ArrowDown } from "lucide-react";
-import MagneticButton from "./MagneticButton";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
+import Magnetic from "./ui/Magnetic";
+import { useCarousel } from "../hooks/useCarousel";
+import { HERO_SLIDES, SAMPLE, STATS } from "../data/content";
+import { photo, srcSet } from "../lib/images";
+import { EASE, fadeUp, rise, stagger } from "../lib/motion";
 
-const HERO_SLIDES = [
-  {
-    image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1800&q=75",
-    location: "THE OBSIDIAN PENTHOUSE, MUMBAI",
-    caption: "CHARCOAL MARBLE, VELVET & TIMELESS GEOMETRY",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1800&q=75",
-    location: "VILLA LUMINA, ALIBAUG",
-    caption: "DOUBLE-HEIGHT GLASS FACADES & NATURAL STONE",
-  },
-  {
-    image: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1800&q=75",
-    location: "THE CULINARY HEARTH, DELHI NCR",
-    caption: "GERMAN PRECISION & MONOLITHIC MARBLE ISLANDS",
-  },
-];
+const DELAY = 7000;
+const HEADLINE = [<>Spaces that</>, <>shape the way</>, <><em className="text-gold italic">you live.</em></>];
 
 export default function Hero({ onOpenContact }) {
-  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const reduced = useReducedMotion();
+  const { index, go, jump } = useCarousel(HERO_SLIDES.length, { delay: DELAY, paused });
+  const slide = HERO_SLIDES[index];
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 7000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const scrollTo = (id) => {
-    const target = document.querySelector(id);
-    if (target) {
-      const topOffset = target.getBoundingClientRect().top + window.scrollY - 70;
-      window.scrollTo({ top: topOffset, behavior: "smooth" });
-    }
-  };
+  // Gentle depth as the hero scrolls away
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
+  const fade = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   return (
-    <section className="relative h-[100svh] min-h-[700px] w-full overflow-hidden bg-[#0b0b0b] flex flex-col justify-between">
-      
-      {/* Background Image Carousel with Ken Burns Slow Pan & Cinematic Overlay */}
-      <div className="absolute inset-0 z-0">
-        <AnimatePresence mode="wait">
+    <section
+      ref={ref}
+      aria-label="Featured spaces"
+      aria-roledescription="carousel"
+      className="relative flex min-h-[max(100svh,42rem)] flex-col justify-end overflow-hidden bg-ink-deep text-ivory"
+    >
+      <motion.div className="absolute inset-0" style={reduced ? undefined : { y }}>
+        {/* No exit-before-enter: the outgoing frame stays underneath, a true crossfade */}
+        <AnimatePresence initial={false}>
           <motion.img
-            key={current}
-            src={HERO_SLIDES[current].image}
-            alt={HERO_SLIDES[current].location}
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 0.55, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.98 }}
-            transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute inset-0 w-full h-full object-cover"
-            fetchPriority={current === 0 ? "high" : "low"}
-            loading="eager"
+            key={slide.image}
+            src={photo(slide.image, 1800)}
+            srcSet={srcSet(slide.image, [768, 1200, 1800, 2400])}
+            sizes="100vw"
+            alt={`${slide.title}, ${slide.place}`}
+            fetchPriority="high"
+            initial={{ opacity: 0, scale: 1.14 }}
+            animate={{ opacity: 1, scale: 1.02, transition: { opacity: { duration: 1.6, ease: "easeInOut" }, scale: { duration: 9, ease: "linear" } } }}
+            exit={{ opacity: 0, transition: { duration: 1.6, delay: 0.4 } }}
+            className="absolute inset-0 h-full w-full object-cover"
           />
         </AnimatePresence>
+      </motion.div>
+      <div className="absolute inset-0 bg-gradient-to-t from-ink-deep via-ink-deep/45 to-ink-deep/55" />
+      <div className="absolute inset-0 bg-gradient-to-r from-ink-deep/70 to-transparent" />
 
-        {/* Multi-layered cinematic gradient overlays */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0b] via-[#0b0b0b]/40 to-[#0b0b0b]/70" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0b]/80 via-transparent to-[#0b0b0b]/80" />
-      </div>
+      <motion.div style={reduced ? undefined : { opacity: fade }} className="shell relative pt-32 pb-8 sm:pt-40">
+        <motion.div variants={stagger(0.14, 0.2)} initial="hidden" animate="show">
+          <motion.p variants={fadeUp} className="eyebrow mb-6 sm:mb-8">
+            Interior architecture · Bandra West, Mumbai
+          </motion.p>
 
-      {/* Top Spacer for header */}
-      <div className="relative z-10 pt-28 sm:pt-32" />
+          <h1 className="font-heading text-[clamp(2.75rem,1.1rem+7.4vw,8.5rem)] leading-[0.98] font-light tracking-[-0.045em]">
+            {HEADLINE.map((line, i) => (
+              <span key={i} className="-mb-[0.22em] block overflow-hidden pb-[0.22em]">
+                <motion.span variants={rise} className="block">{line}{" "}</motion.span>
+              </span>
+            ))}
+          </h1>
 
-      {/* Center Main Stage Display Headline */}
-      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-6 sm:px-10 my-auto">
-        
-        {/* Eyebrow Chapter Label */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          className="flex items-center gap-3 mb-4 sm:mb-6"
-        >
-          <span className="chapter-tag">
-            01 / PROLOGUE
-          </span>
-          <span className="w-12 h-[1px] bg-[#c49678]/40" />
-          <span className="text-[10px] tracking-[0.25em] text-[#888] uppercase hidden sm:inline-block">
-            MUMBAI &bull; BANGALORE &bull; DELHI
-          </span>
+          <motion.div variants={fadeUp} className="mt-8 grid items-end gap-8 lg:grid-cols-[1fr_auto]">
+            <div>
+              <p className="max-w-xl text-base leading-relaxed font-light text-ivory/80 sm:text-lg">
+                Bespoke luxury environments where architectural proportion, tactile materiality and atmospheric light converge.
+              </p>
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <Magnetic className="flex sm:inline-flex">
+                  <a href="#portfolio" className="btn btn-gold w-full">
+                    Explore works <ArrowRight size={15} />
+                  </a>
+                </Magnetic>
+                <Magnetic className="flex sm:inline-flex">
+                  <button type="button" onClick={onOpenContact} className="btn btn-line w-full">
+                    Book a consultation
+                  </button>
+                </Magnetic>
+              </div>
+            </div>
+
+            <div className="hidden items-center gap-5 border border-ivory/20 bg-ink/40 px-7 py-5 backdrop-blur-md lg:flex">
+              <span className="font-heading text-6xl font-light text-gold">
+                {STATS.years.value}{STATS.years.suffix}
+              </span>
+              <span className="max-w-28 text-[0.68rem] leading-relaxed tracking-[0.22em] uppercase">
+                Years of design experience
+              </span>
+            </div>
+          </motion.div>
         </motion.div>
 
-        {/* Nabil Issa signature high-impact stacked display headline */}
-        <div className="mb-6 sm:mb-8 overflow-hidden">
-          <motion.h1
-            initial={{ opacity: 0, y: 60 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="display-hero text-4xl sm:text-7xl md:text-8xl lg:text-[6.8rem] text-white tracking-tight"
-          >
-            CAN SPACES
-            <br />
-            <span className="text-copper-gradient font-extralight italic pr-2 sm:pr-4">
-              SHAPE
-            </span>
-            HOW WE LIVE?
-          </motion.h1>
-        </div>
-
-        {/* Subtitle Statement */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, delay: 0.6 }}
-          className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end"
-        >
-          <p className="md:col-span-7 text-xs sm:text-sm md:text-base text-[#999] font-light leading-relaxed max-w-xl">
-            AURA Design Studio crafts bespoke luxury environments where architectural proportion, tactile materiality, and atmospheric light converge into timeless statements.
-          </p>
-
-          <div className="md:col-span-5 flex flex-wrap items-center gap-4 md:justify-end">
-            <MagneticButton
-              onClick={() => scrollTo("#portfolio")}
-              className="pill-btn-copper text-xs"
-            >
-              EXPLORE WORKS
-            </MagneticButton>
-            <MagneticButton
-              onClick={onOpenContact}
-              className="pill-btn text-xs"
-            >
-              GET IN TOUCH
-            </MagneticButton>
+        <div className="mt-10 flex flex-col gap-5 border-t border-ivory/20 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-h-11" aria-live={paused ? "polite" : "off"}>
+            <p className="text-sm font-medium tracking-wide">{slide.title} · {slide.place}</p>
+            <p className="text-xs text-ivory/60">{slide.caption}{SAMPLE.projects && " · Concept study"}</p>
           </div>
-        </motion.div>
 
-      </div>
-
-      {/* Bottom Bar: Slide Controls & Active Location Meta */}
-      <div className="relative z-10 max-w-[1400px] w-full mx-auto px-6 sm:px-10 pb-8 sm:pb-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 hairline-t pt-6">
-        
-        {/* Slide Location Info */}
-        <div className="flex items-center gap-4">
-          <div className="text-[11px] font-mono tracking-widest text-[#c49678]">
-            0{current + 1} / 0{HERO_SLIDES.length}
-          </div>
-          <div className="w-8 h-[1px] bg-white/15" />
-          <div>
-            <p className="text-[11px] tracking-[0.15em] uppercase text-white font-medium">
-              {HERO_SLIDES[current].location}
-            </p>
-            <p className="text-[9px] tracking-widest uppercase text-[#777]">
-              {HERO_SLIDES[current].caption}
-            </p>
+          <div className="flex items-center justify-between gap-5">
+            <div className="flex">
+              {HERO_SLIDES.map((s, i) => (
+                <button
+                  key={s.image}
+                  type="button"
+                  onClick={() => jump(i)}
+                  aria-label={`Show ${s.title}`}
+                  aria-current={i === index ? "true" : undefined}
+                  className="px-1.5 py-4"
+                >
+                  <span className="block h-px w-6 overflow-hidden bg-ivory/30 sm:w-10">
+                    {i === index && (
+                      <motion.span
+                        key={`${index}-${paused}`}
+                        className="block h-full origin-left bg-gold"
+                        initial={{ scaleX: paused || reduced ? 1 : 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{ duration: DELAY / 1000, ease: "linear" }}
+                      />
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <button type="button" className="icon-btn" onClick={() => go(-1)} aria-label="Previous slide">
+                <ArrowLeft size={16} />
+              </button>
+              <button type="button" className="icon-btn" onClick={() => setPaused((p) => !p)} aria-label={paused ? "Play slideshow" : "Pause slideshow"}>
+                {paused ? <Play size={15} /> : <Pause size={15} />}
+              </button>
+              <button type="button" className="icon-btn" onClick={() => go(1)} aria-label="Next slide">
+                <ArrowRight size={16} />
+              </button>
+            </div>
           </div>
         </div>
+      </motion.div>
 
-        {/* Controls & Scroll Cue */}
-        <div className="flex items-center gap-6 w-full sm:w-auto justify-between sm:justify-end">
-          
-          {/* Scroll cue */}
-          <button
-            onClick={() => scrollTo("#about")}
-            className="flex items-center gap-2 text-[10px] tracking-[0.25em] text-[#777] hover:text-[#c49678] transition-colors cursor-pointer bg-transparent border-none p-0"
-          >
-            <span>SCROLL TO EXPLORE</span>
-            <ArrowDown size={12} className="animate-bounce" />
-          </button>
-
-          {/* Slider Prev / Next Buttons */}
-          <div className="flex items-center gap-2">
-            <MagneticButton
-              onClick={() => setCurrent((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-              aria-label="Previous slide"
-              className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-[#c49678] hover:text-[#c49678] transition-colors cursor-pointer bg-transparent"
-            >
-              <ChevronLeft size={16} />
-            </MagneticButton>
-            <MagneticButton
-              onClick={() => setCurrent((prev) => (prev + 1) % HERO_SLIDES.length)}
-              aria-label="Next slide"
-              className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-[#c49678] hover:text-[#c49678] transition-colors cursor-pointer bg-transparent"
-            >
-              <ChevronRight size={16} />
-            </MagneticButton>
-          </div>
-
-        </div>
-
-      </div>
-
+      <motion.a
+        href="#about"
+        aria-label="Scroll to About"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.6, ease: EASE }}
+        className="absolute top-1/2 right-6 hidden -translate-y-1/2 flex-col items-center gap-3 text-[0.62rem] tracking-[0.35em] uppercase hover:text-gold 2xl:flex"
+      >
+        <span className="[writing-mode:vertical-rl]">Scroll</span>
+        <ArrowDown size={14} />
+      </motion.a>
     </section>
   );
 }

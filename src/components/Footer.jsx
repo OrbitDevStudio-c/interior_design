@@ -1,133 +1,86 @@
-import React from "react";
-import { ArrowUpRight } from "lucide-react";
-import MagneticButton from "./MagneticButton";
+import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
+import { Heading, Reveal } from "./ui/Reveal";
+import Logo from "./ui/Logo";
+import Magnetic from "./ui/Magnetic";
+import { NAV, SAMPLE, SOCIALS, STUDIO } from "../data/content";
 
-export default function Footer({ companyName = "AURA", onOpenContact }) {
-  const scrollTo = (e, href) => {
-    e.preventDefault();
-    const target = document.querySelector(href);
-    if (target) {
-      const topOffset = target.getBoundingClientRect().top + window.scrollY - 70;
-      window.scrollTo({ top: topOffset, behavior: "smooth" });
-    }
-  };
+const SAMPLE_LABELS = { projects: "projects", testimonials: "testimonials", figures: "figures", transformations: "before/after photos", rates: "estimator rates" };
+const sampled = Object.keys(SAMPLE_LABELS).filter((k) => SAMPLE[k]).map((k) => SAMPLE_LABELS[k]);
+const sampleNote = sampled.length > 1 ? `${sampled.slice(0, -1).join(", ")} and ${sampled.at(-1)}` : sampled[0];
 
+export default function Footer({ onOpenContact }) {
   return (
-    <footer className="bg-[#080808] text-[#888] pt-20 pb-28 md:pb-20 hairline-t relative overflow-hidden text-center md:text-left">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10">
+    <footer className="bg-ink-deep pb-28 text-ivory on-dark md:pb-24">
+      <div className="shell">
+        <div className="flex flex-col items-center border-b border-ivory/15 py-24 text-center">
+          <Heading lines={["Let's design", <em key="em">your next chapter.</em>]} />
+          <Reveal className="mt-10">
+            <Magnetic>
+              <button type="button" onClick={onOpenContact} className="btn btn-gold">
+                Start a conversation <ArrowRight size={15} />
+              </button>
+            </Magnetic>
+          </Reveal>
+        </div>
 
-        {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 sm:gap-16 pb-16 hairline-b">
-
-          {/* Col 1: Brand & Monogram (5 Cols) */}
-          <div className="md:col-span-5 flex flex-col items-center md:items-start space-y-6">
-            <a
-              href="#"
-              onClick={(e) => scrollTo(e, "#")}
-              className="flex items-center justify-center md:justify-start gap-3 text-decoration-none group"
-            >
-              <div className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center transition-colors group-hover:border-[#c49678]">
-                <span className="text-xs font-bold tracking-tighter text-white group-hover:text-[#c49678]">
-                  A
-                </span>
-              </div>
-              <div className="text-left">
-                <span className="font-bold text-lg tracking-[0.25em] text-white block leading-none">
-                  {companyName}
-                </span>
-                <span className="text-[8px] tracking-[0.35em] uppercase text-[#666] mt-1 block">
-                  DESIGN STUDIO
-                </span>
-              </div>
-            </a>
-
-            <p className="text-xs sm:text-sm text-[#777] font-light leading-relaxed max-w-sm mx-auto md:mx-0">
-              AURA Design Studio crafts bespoke luxury environments where architectural proportion, tactile materiality, and atmospheric light converge into timeless statements.
-            </p>
-
-            <div className="pt-2 flex justify-center md:justify-start w-full">
-              <MagneticButton
-                onClick={onOpenContact}
-                className="pill-btn-copper text-xs"
-              >
-                <span>INITIATE DIALOGUE</span>
-                <ArrowUpRight size={14} />
-              </MagneticButton>
-            </div>
+        <div className="grid gap-12 py-16 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <Logo stacked className="w-56 sm:w-64" />
           </div>
 
-          {/* Col 2: Navigation Chapters (3 Cols) */}
-          <div className="md:col-span-3 space-y-4 flex flex-col items-center md:items-start">
-            <span className="chapter-tag text-[9px] block text-center md:text-left">
-              NAVIGATION ARCHITECTURE
-            </span>
-            <ul className="space-y-3 text-xs tracking-wider uppercase list-none p-0 m-0 flex flex-col items-center md:items-start">
-              {[
-                { name: "01 / About Studio", href: "#about" },
-                { name: "02 / Interior & Works", href: "#portfolio" },
-                { name: "03 / Services & Craft", href: "#services" },
-                { name: "04 / Methodology", href: "#process" },
-                { name: "05 / Contact & Inquire", href: "#contact" },
-              ].map((link) => (
-                <li key={link.name}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => scrollTo(e, link.href)}
-                    className="text-[#888] hover:text-[#c49678] transition-colors inline-block"
-                  >
-                    {link.name}
+          <nav aria-label="Footer" className="md:col-span-2">
+            <p className="mb-5 text-[0.65rem] tracking-[0.3em] text-gold uppercase">Explore</p>
+            <ul className="space-y-3">
+              {NAV.map(({ id, label }) => (
+                <li key={id}>
+                  <a href={`#${id}`} className="link-line font-light">{label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="md:col-span-3">
+            <p className="mb-5 text-[0.65rem] tracking-[0.3em] text-gold uppercase">Studio</p>
+            <address className="space-y-3 font-light not-italic">
+              <p className="text-ivory/70">
+                {STUDIO.address[0]}
+                <br />
+                {STUDIO.address[1]}
+              </p>
+              <p><a href={`mailto:${STUDIO.email}`} className="link-line break-all">{STUDIO.email}</a></p>
+              <p><a href={STUDIO.phoneHref} className="link-line">{STUDIO.phone}</a></p>
+            </address>
+          </div>
+
+          <div className="md:col-span-2">
+            <p className="mb-5 text-[0.65rem] tracking-[0.3em] text-gold uppercase">Follow</p>
+            <ul className="space-y-3">
+              {SOCIALS.map((s) => (
+                <li key={s.name}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="link-line inline-flex items-center gap-1 font-light">
+                    {s.name} <ArrowUpRight size={13} />
                   </a>
                 </li>
               ))}
             </ul>
           </div>
-
-          {/* Col 3: Studio Coordinates (4 Cols) */}
-          <div className="md:col-span-4 space-y-4 flex flex-col items-center md:items-start">
-            <span className="chapter-tag text-[9px] block text-center md:text-left">
-              STUDIO HEADQUARTERS
-            </span>
-            <p className="text-xs sm:text-sm text-[#bbb] font-light leading-relaxed max-w-xs mx-auto md:mx-0">
-              Level 4, Executive Plaza, Bandra West,<br />
-              Mumbai, Maharashtra 400050
-            </p>
-            <div className="space-y-1 text-xs pt-2 flex flex-col items-center md:items-start">
-              <a
-                href="mailto:hello@auradesignstudio.in"
-                className="block text-[#bbb] hover:text-[#c49678] transition-colors"
-              >
-                hello@auradesignstudio.in
-              </a>
-              <a
-                href="tel:+919876543210"
-                className="block text-[#777] hover:text-[#c49678] transition-colors"
-              >
-                +91 98765 43210
-              </a>
-            </div>
-          </div>
-
         </div>
 
-        {/* Bottom Credits & Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] tracking-widest text-[#555] uppercase text-center sm:text-left">
-          <div>
-            &copy; {new Date().getFullYear()} AURA DESIGN STUDIO &bull; ALL RIGHTS RESERVED
+        <div className="flex flex-col items-center justify-between gap-5 border-t border-ivory/15 pt-8 text-center text-xs text-ivory/60 md:flex-row md:text-left">
+          <p>
+            © {new Date().getFullYear()} AURA Design Studio.
+            {sampleNote && ` ${sampleNote[0].toUpperCase()}${sampleNote.slice(1)} are illustrative.`}
+          </p>
+          <div className="flex items-center gap-6">
+            <a href="https://orbit-dev-studio.vercel.app/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-gold">
+              Handcrafted in India by OrbitDevStudio
+              <img src="/brand/orbit-logo.png" alt="" loading="lazy" className="h-4 w-auto" />
+            </a>
+            <a href="#top" aria-label="Back to top" className="icon-btn text-ivory">
+              <ArrowUp size={16} />
+            </a>
           </div>
-
-          {/* Developer / Studio Credit Badge */}
-          <a
-            href="https://orbit-dev-studio.vercel.app/ "
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 px-3 py-1.5 border border-white/10 text-[#777] hover:text-[#c49678] hover:border-[#c49678] transition-colors"
-          >
-
-            <span>ENGINEERED BY <span className="text-white font-medium">OrbitDevStudios</span></span>
-            <img src="/companylogo.png" alt="OrbitDevStudios" className="h-3.5 w-auto object-contain opacity-70" />
-          </a>
         </div>
-
       </div>
     </footer>
   );

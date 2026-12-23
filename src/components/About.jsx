@@ -1,167 +1,97 @@
-import React from "react";
-import { motion } from "framer-motion";
-import { ArrowRight, Compass, Shield, Sparkles } from "lucide-react";
-import MagneticButton from "./MagneticButton";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+import { Heading, Reveal, Unveil } from "./ui/Reveal";
+import Picture from "./ui/Picture";
+import Counter from "./ui/Counter";
+import { CURATORS, STATS } from "../data/content";
 
 export default function About({ onOpenContact }) {
-  const stats = [
-    { num: "250+", label: "Projects Completed" },
-    { num: "180+", label: "Private Clients" },
-    { num: "05+",  label: "Years of Mastery" },
-    { num: "20+",  label: "Design Specialists" },
-  ];
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const drift = useTransform(scrollYProgress, [0, 1], ["6%", "-14%"]);
+  const float = useTransform(scrollYProgress, [0, 1], [60, -60]);
 
   return (
-    <section id="about" className="py-24 sm:py-36 bg-[#0b0b0b] relative overflow-hidden hairline-b">
-      
-      {/* Background Giant Ghost Chapter Typography */}
-      <div className="absolute top-10 right-4 chapter-number-ghost text-[14vw]">
-        01
-      </div>
+    <section id="about" ref={ref} className="section relative overflow-hidden">
+      <motion.span
+        aria-hidden="true"
+        style={reduced ? undefined : { x: drift }}
+        className="pointer-events-none absolute top-8 left-0 font-heading text-[26vw] leading-none font-semibold tracking-[-0.05em] whitespace-nowrap text-ink/[0.035] select-none"
+      >
+        AURA STUDIO
+      </motion.span>
 
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 relative z-10">
-        
-        {/* Chapter Eyebrow */}
-        <div className="flex items-center gap-3 mb-6">
-          <span className="chapter-tag">
-            CHAPTER I &bull; 01 / ABOUT
-          </span>
-          <span className="w-12 h-[1px] bg-[#c49678]/40" />
-          <span className="text-[10px] tracking-[0.2em] text-[#777] uppercase">
-            PHILOSOPHY & ETHOS
-          </span>
-        </div>
+      <div className="shell relative">
+        <Reveal as="p" className="eyebrow mb-8 text-gold-ink">About the studio</Reveal>
+        <Heading className="text-ink" lines={["Silence, proportion,", <em key="em">light.</em>]} />
 
-        {/* Display Title */}
-        <div className="mb-14 sm:mb-20">
-          <h2 className="display-title text-3xl sm:text-5xl md:text-7xl lg:text-[5rem] text-white">
-            SILENCE, PROPORTION,{" "}
-            <span className="text-copper-gradient font-light italic">
-              LIGHT.
-            </span>
-          </h2>
-          <p className="text-xs sm:text-sm tracking-[0.2em] text-[#888] uppercase mt-3">
-            WHERE ARCHITECTURAL VISION MEETS UNCOMPROMISED LIVING
-          </p>
-        </div>
-
-        {/* 2-Column Editorial Grid: High-Res Visual + Text */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          
-          {/* Left: Architectural Imagery with Fine Inset Framing */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="relative overflow-hidden group luxury-card-shine">
-              <img
-                src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=75"
-                alt="AURA interior architectural sanctuary"
-                className="w-full h-[380px] sm:h-[500px] object-cover transition-transform duration-1000 group-hover:scale-105"
-                loading="lazy"
-              />
-              {/* Fine hairline border frame */}
-              <div className="absolute inset-4 border border-white/15 pointer-events-none transition-all duration-500 group-hover:inset-3 group-hover:border-[#c49678]/40" />
-            </div>
-
-            {/* Micro caption */}
-            <div className="flex items-center justify-between text-[10px] tracking-widest text-[#666] uppercase pt-2">
-              <span>FIG 01. LIVING SANCTUARY</span>
-              <span>BANDRA WEST RESIDENCE</span>
-            </div>
+        <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-12 lg:gap-8">
+          <div className="relative lg:col-span-6">
+            <Unveil className="aspect-[4/5] w-[86%]">
+              <Picture id="1600210492486-724fe5c67fb0" alt="Living room with layered neutral materials" sizes="(min-width:1024px) 42vw, 86vw" />
+            </Unveil>
+            <motion.div
+              style={reduced ? undefined : { y: float }}
+              className="relative z-10 -mt-24 ml-auto w-[52%] border-8 border-ivory sm:-mt-40"
+            >
+              <Unveil className="aspect-[3/4]">
+                <Picture id="1618219908412-a29a1bb7b86e" alt="Detail of a dark, gold-accented interior" sizes="(min-width:1024px) 25vw, 50vw" />
+              </Unveil>
+            </motion.div>
           </div>
 
-          {/* Right: Narrative Philosophy & Curators */}
-          <div className="lg:col-span-6 space-y-10 lg:pl-6">
-            
-            {/* Narrative copy */}
-            <div className="space-y-6">
-              <h3 className="text-lg sm:text-xl font-normal text-white leading-relaxed tracking-wide">
-                We believe exceptional architecture is not merely about decorating volume, but sculpting experience.
-              </h3>
-              <p className="text-xs sm:text-sm text-[#888] font-light leading-relaxed">
-                AURA Design Studio is a premier interior architecture firm dedicated to creating bespoke luxury environments. We map our clients' aspirations, daily rituals, and architectural geometry to formulate functional masterpieces that transcend passing trends.
+          <div className="lg:col-span-5 lg:col-start-8 lg:pt-16">
+            <Reveal as="p" className="font-heading text-2xl leading-snug font-light text-ink sm:text-3xl">
+              Exceptional architecture is not merely about decorating volume, but sculpting experience.
+            </Reveal>
+            <Reveal className="mt-8 space-y-5 text-lg leading-relaxed font-light">
+              <p>
+                AURA Design Studio is an interior architecture practice creating bespoke luxury environments. We map each client's aspirations, daily rituals and spatial geometry into rooms that outlast passing trends.
               </p>
-              <p className="text-xs sm:text-sm text-[#888] font-light leading-relaxed">
-                From monolithic sea-facing penthouses to minimalist hillside villas and corporate headquarters, every square inch is engineered with obsessive craft, raw materiality, and atmospheric lighting.
+              <p>
+                From sea-facing penthouses to hillside villas and corporate headquarters, every square inch is considered through craft, raw materiality and atmospheric light.
               </p>
-            </div>
+            </Reveal>
 
-            {/* Meet the Curators */}
-            <div className="hairline-t pt-8">
-              <span className="chapter-tag block mb-6">THE CURATORS</span>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                
-                {/* Designer Vansh */}
-                <div className="p-5 bg-[#121212] hairline-all space-y-2 group hover:border-[#c49678]/50 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-[#c49678]">01</span>
-                    <Sparkles size={14} className="text-[#c49678]/60" />
-                  </div>
-                  <h4 className="text-sm font-semibold text-white tracking-wider uppercase">
-                    VANSH
-                  </h4>
-                  <p className="text-[10px] tracking-widest uppercase text-[#c49678] font-medium">
-                    Lead Interior Designer
-                  </p>
-                  <p className="text-xs text-[#777] font-light leading-relaxed pt-1">
-                    Merges timeless classic proportions with sharp contemporary lines and custom profile lighting.
-                  </p>
+            <Reveal as="dl" className="mt-12 grid grid-cols-2 border-y border-ink/15">
+              {[STATS.years, STATS.team].map((s, i) => (
+                <div key={s.label} className={`flex flex-col py-7 ${i ? "border-l border-ink/15 pl-6" : "pr-4"}`}>
+                  <dt className="order-2 mt-2 text-xs tracking-[0.2em] uppercase">{s.label}</dt>
+                  <dd className="order-1 font-heading text-6xl font-light text-ink">
+                    <Counter value={s.value} suffix={s.suffix} />
+                  </dd>
                 </div>
+              ))}
+            </Reveal>
 
-                {/* Developer Ridham */}
-                <div className="p-5 bg-[#121212] hairline-all space-y-2 group hover:border-[#c49678]/50 transition-colors">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono text-[#c49678]">02</span>
-                    <Compass size={14} className="text-[#c49678]/60" />
-                  </div>
-                  <h4 className="text-sm font-semibold text-white tracking-wider uppercase">
-                    RIDHAM
-                  </h4>
-                  <p className="text-[10px] tracking-widest uppercase text-[#c49678] font-medium">
-                    Lead Frontend & Tech Architect
-                  </p>
-                  <p className="text-xs text-[#777] font-light leading-relaxed pt-1">
-                    Transforms spatial concepts into high-performance digital experiences with zero layout shifts.
-                  </p>
-                </div>
-
-              </div>
-            </div>
-
-            {/* CTA */}
-            <div className="pt-2">
-              <MagneticButton
-                onClick={onOpenContact}
-                className="pill-btn-copper text-xs"
-              >
-                <span>CONSULT WITH THE DIRECTORS</span>
-                <ArrowRight size={14} />
-              </MagneticButton>
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Editorial Press / Recognition Quote Bar */}
-        <div className="mt-20 sm:mt-28 p-8 sm:p-12 bg-[#121212] hairline-all grid grid-cols-1 md:grid-cols-12 gap-8 items-center luxury-card-shine">
-          <div className="md:col-span-4">
-            <span className="chapter-tag block mb-1">EDITORIAL RECOGNITION</span>
-            <h4 className="text-xs sm:text-sm tracking-widest uppercase text-white font-medium">
-              WHERE BOLD IDEAS FIND THEIR AUDIENCE
-            </h4>
-          </div>
-          <div className="md:col-span-8 md:border-l md:border-white/10 md:pl-8">
-            <p className="text-sm sm:text-base text-[#bbb] font-light italic leading-relaxed">
-              "AURA Design Studio captures the rare balance of dramatic luxury and tranquil restraint — spaces that feel at once museum-grade and intimately livable."
-            </p>
-            <span className="text-[10px] tracking-widest uppercase text-[#c49678] mt-2 block font-medium">
-              &bull; GLOBAL ARCHITECTURAL DIGEST
-            </span>
+            <Reveal className="mt-10">
+              <button type="button" onClick={onOpenContact} className="btn btn-dark">
+                Consult with the directors <ArrowRight size={15} />
+              </button>
+            </Reveal>
           </div>
         </div>
 
+        <div className="mt-24 grid gap-10 border-t border-ink/15 pt-12 lg:mt-32 lg:grid-cols-12">
+          <Reveal as="h3" className="eyebrow self-start text-gold-ink lg:col-span-4">The curators</Reveal>
+          {CURATORS.map((c, i) => (
+            <Reveal key={c.name} delay={i * 0.12} className="lg:col-span-4">
+              <h4 className="text-3xl font-light text-ink">{c.name}</h4>
+              <p className="mt-1 text-xs tracking-[0.2em] text-gold-ink uppercase">{c.role}</p>
+              <p className="mt-4 max-w-sm font-light">{c.bio}</p>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal as="figure" className="mx-auto mt-24 max-w-4xl text-center lg:mt-32">
+          <blockquote className="font-heading text-2xl leading-snug font-light text-ink italic sm:text-4xl">
+            “The rare balance of dramatic luxury and tranquil restraint: spaces that feel museum-grade and intimately livable.”
+          </blockquote>
+          <figcaption className="eyebrow mt-8 text-gold-ink">What we design for</figcaption>
+        </Reveal>
       </div>
-
     </section>
   );
 }

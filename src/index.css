@@ -1,379 +1,219 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Montserrat:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,200;1,300&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&family=Syne:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+/* ── Design tokens ─────────────────────────────── */
 @theme {
-  /* ── Nabil Issa Editorial Palette ── */
-  --color-bg-dark:       #0b0b0b;
-  --color-bg-card:       #121212;
-  --color-bg-card-hover: #181818;
-  --color-bg-silk:       #f1f1f1;
-  --color-bg-surface:    #161616;
+  --color-ink: #111827;
+  --color-ink-deep: #0b101b;
+  --color-gold: #c8a96a;
+  --color-gold-hover: #b79859;
+  /* Darker gold: small text on light surfaces needs the contrast */
+  --color-gold-ink: #7d622c;
+  --color-ivory: #fcfaf6;
+  --color-stone: #f5f5f5;
+  --color-body: #333333;
 
-  --color-text-light:    #f1f1f1;
-  --color-text-muted:    #888888;
-  --color-text-dim:      #4a4a4a;
-  --color-text-dark:     #0b0b0b;
+  --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Outfit", ui-sans-serif, system-ui, sans-serif;
 
-  --color-copper:        #c49678;
-  --color-copper-dark:   #9b6c56;
-  --color-accent:        #C8A96A;
-  --color-accent-gold:   #DFBA73;
-
-  --color-border-hair:   rgba(241, 241, 241, 0.09);
-  --color-border-active: rgba(196, 150, 120, 0.4);
-
-  /* Legacy aliases for compatibility */
-  --color-primary:       #0b0b0b;
-  --color-secondary:     #121212;
-  --color-luxury-gray:   #181818;
-  --color-cream:         #f1f1f1;
-  --color-cream-muted:   #888888;
-  --color-cream-dim:     #4a4a4a;
-
-  /* ── Typography ── */
-  --font-display:        "Montserrat", "Inter", sans-serif;
-  --font-headline:       "Inter", "Montserrat", sans-serif;
-  --font-body:           "Plus Jakarta Sans", "Inter", sans-serif;
-  --font-syne:           "Syne", sans-serif;
-  --font-outfit:         "Plus Jakarta Sans", sans-serif;
-  --font-plus-jakarta:   "Plus Jakarta Sans", sans-serif;
+  --ease-luxe: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ───────────────────────────────────────────
-   BASE STYLING & RESET
-─────────────────────────────────────────── */
-html {
-  background-color: #0b0b0b;
-  color: #f1f1f1;
+@layer base {
+  html {
+    scroll-padding-top: 4.5rem;
+    background: var(--color-ivory);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  body {
+    font-family: var(--font-body);
+    color: var(--color-body);
+    background: var(--color-ivory);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+  button, [role="button"], summary { cursor: pointer; }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
 }
 
-body {
-  font-family: var(--font-body), sans-serif;
-  font-weight: 300;
-  background-color: #0b0b0b;
-  color: #f1f1f1;
-  overflow-x: hidden;
-  letter-spacing: -0.01em;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 5vw, 4.5rem);
+  }
+  .section { padding-block: clamp(5rem, 11vw, 10rem); }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 2.5rem;
+    height: 1px;
+    background: var(--color-gold);
+  }
+
+  .display {
+    font-family: var(--font-heading);
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    font-size: clamp(2.25rem, 1.2rem + 4.4vw, 5.5rem);
+  }
+  .display em {
+    font-style: italic;
+    color: var(--color-gold-ink);
+  }
+  .on-dark .display em,
+  .display.on-dark em { color: var(--color-gold); }
+
+  .glass {
+    background: rgb(17 24 39 / 0.88);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  /* Underline that wipes in from the left */
+  .link-line {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    padding-bottom: 2px;
+    transition: background-size 0.5s var(--ease-luxe), color 0.3s;
+  }
+  .link-line:hover,
+  .link-line[aria-current="true"] { background-size: 100% 1px; }
+
+  /* Buttons: fill sweeps up on hover */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.85rem 1.75rem;
+    border: 1px solid transparent;
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-align: center;
+    transition: color 0.4s var(--ease-luxe), border-color 0.4s;
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.5s var(--ease-luxe);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before { transform: scaleY(1); }
+  .btn svg { transition: transform 0.4s var(--ease-luxe); }
+  .btn:hover svg { transform: translateX(4px); }
+
+  .btn-gold { background: var(--color-gold); color: var(--color-ink); }
+  .btn-gold::before { background: var(--color-gold-hover); }
+
+  .btn-dark { background: var(--color-ink); color: var(--color-ivory); }
+  .btn-dark::before { background: var(--color-gold); }
+  .btn-dark:hover, .btn-dark:focus-visible { color: var(--color-ink); }
+
+  .btn-line { border-color: currentColor; }
+  .btn-line::before { background: var(--color-gold); }
+  .btn-line:hover, .btn-line:focus-visible {
+    border-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    flex: none;
+    border: 1px solid rgb(127 127 127 / 0.4);
+    transition: background-color 0.35s, color 0.35s, border-color 0.35s;
+  }
+  .icon-btn:hover {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.75rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid rgb(17 24 39 / 0.22);
+    border-radius: 0;
+    color: var(--color-ink);
+    font-size: 1rem; /* 16px stops iOS zooming on focus */
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .field::placeholder { color: #8a8f99; }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-gold);
+    box-shadow: 0 1px 0 var(--color-gold);
+  }
+  .field[aria-invalid="true"] { border-color: #b42318; }
+
+  /* Range slider: gold fill up to the thumb, set through --fill */
+  .range {
+    appearance: none;
+    height: 2rem;
+    background: linear-gradient(var(--color-gold-ink), var(--color-gold-ink)) 0 50% / var(--fill, 50%) 2px no-repeat,
+      linear-gradient(rgb(17 24 39 / 0.18), rgb(17 24 39 / 0.18)) 0 50% / 100% 2px no-repeat;
+    cursor: pointer;
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: var(--color-ivory);
+    border: 2px solid var(--color-gold-ink);
+    box-shadow: 0 2px 10px rgb(17 24 39 / 0.2);
+    transition: transform 0.2s;
+  }
+  .range::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--color-ivory);
+    border: 2px solid var(--color-gold-ink);
+  }
+  .range:active::-webkit-slider-thumb { transform: scale(1.2); }
+
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
-/* ───────────────────────────────────────────
-   CUSTOM SCROLLBAR & UTILITIES
-─────────────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 4px;
-}
-::-webkit-scrollbar-track {
-  background: #0b0b0b;
-}
-::-webkit-scrollbar-thumb {
-  background: #262626;
-  border-radius: 2px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #c49678;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-/* ───────────────────────────────────────────
-   SELECTION
-─────────────────────────────────────────── */
-::selection {
-  background: #c49678;
-  color: #0b0b0b;
-}
-
-/* ───────────────────────────────────────────
-   SIGNATURE NABIL ISSA TYPOGRAPHY & GRADIENTS
-─────────────────────────────────────────── */
-
-/* Metallic Bronze / Copper Gradient with Shimmer */
-.text-copper-gradient {
-  background: linear-gradient(135deg, #e3ba9e 0%, #c49678 40%, #e8c7b0 55%, #c49678 70%, #9b6c56 100%);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: copperShimmer 8s linear infinite;
-}
-
-@keyframes copperShimmer {
-  0%   { background-position: 0% 50%; }
-  50%  { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-.bg-copper-gradient {
-  background: linear-gradient(135deg, #e3ba9e 0%, #c49678 45%, #9b6c56 100%);
-}
-
-.border-copper {
-  border-color: #c49678;
-}
-
-/* Gold Gradient utility */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #e3ba9e 0%, #c49678 50%, #9a6b52 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Giant High-Impact Display Typography (Gotham Thin / Ultra Thin Sans) */
-.display-hero {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 100;
-  text-transform: uppercase;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
-}
-
-.display-bold {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-}
-
-.display-title {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 200;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  line-height: 0.98;
-}
-
-/* Chapter Eyebrow Tag (e.g. "01 / ABOUT") */
-.chapter-tag {
-  font-family: var(--font-headline), sans-serif;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: #c49678;
-}
-
-.chapter-number-ghost {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 100;
-  line-height: 0.8;
-  letter-spacing: -0.05em;
-  color: rgba(241, 241, 241, 0.03);
-  user-select: none;
-  pointer-events: none;
-  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
-}
-
-/* Ambient Radial Glow Spots */
-.ambient-glow-copper {
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(196, 150, 120, 0.06) 0%, rgba(11, 11, 11, 0) 70%);
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(40px);
-}
-
-.ambient-glow-gold {
-  position: absolute;
-  width: 500px;
-  height: 500px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(200, 169, 106, 0.05) 0%, rgba(11, 11, 11, 0) 70%);
-  pointer-events: none;
-  z-index: 0;
-  filter: blur(50px);
-}
-
-/* ───────────────────────────────────────────
-   HAIRLINE GRID & DIVIDERS
-─────────────────────────────────────────── */
-.hairline-b {
-  border-bottom: 1px solid rgba(241, 241, 241, 0.08);
-}
-
-.hairline-t {
-  border-top: 1px solid rgba(241, 241, 241, 0.08);
-}
-
-.hairline-r {
-  border-right: 1px solid rgba(241, 241, 241, 0.08);
-}
-
-.hairline-l {
-  border-left: 1px solid rgba(241, 241, 241, 0.08);
-}
-
-.hairline-all {
-  border: 1px solid rgba(241, 241, 241, 0.08);
-}
-
-/* ───────────────────────────────────────────
-   INTERACTIVE BUTTONS & PILLS
-─────────────────────────────────────────── */
-.pill-btn {
-  font-family: var(--font-headline), sans-serif;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 0.7rem 1.6rem;
-  border-radius: 9999px;
-  border: 1px solid rgba(241, 241, 241, 0.3);
-  color: #f1f1f1;
-  background: transparent;
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-}
-
-.pill-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #f1f1f1;
-  transform: translateY(100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  z-index: 0;
-}
-
-.pill-btn:hover::before {
-  transform: translateY(0);
-}
-
-.pill-btn:hover {
-  color: #0b0b0b;
-  border-color: #f1f1f1;
-}
-
-.pill-btn > * {
-  position: relative;
-  z-index: 1;
-}
-
-.pill-btn-copper {
-  font-family: var(--font-headline), sans-serif;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  padding: 0.75rem 1.8rem;
-  border-radius: 9999px;
-  border: 1px solid #c49678;
-  color: #0b0b0b;
-  background: linear-gradient(135deg, #e3ba9e 0%, #c49678 45%, #9b6c56 100%);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-  box-shadow: 0 4px 20px -5px rgba(196, 150, 120, 0.25);
-}
-
-.pill-btn-copper:hover {
-  opacity: 0.92;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px -4px rgba(196, 150, 120, 0.45);
-}
-
-/* ───────────────────────────────────────────
-   EDITORIAL FORM CONTROLS
-─────────────────────────────────────────── */
-.nabil-input {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(241, 241, 241, 0.15);
-  color: #f1f1f1;
-  font-family: var(--font-body), sans-serif;
-  font-size: 0.95rem;
-  font-weight: 300;
-  padding: 1rem 0;
-  width: 100%;
-  outline: none;
-  transition: border-color 0.3s ease, padding-left 0.3s ease;
-  border-radius: 0;
-}
-
-.nabil-input::placeholder {
-  color: #4a4a4a;
-  font-weight: 300;
-}
-
-.nabil-input:focus {
-  border-bottom-color: #c49678;
-  padding-left: 0.5rem;
-}
-
-.nabil-input option {
-  background: #141414;
-  color: #f1f1f1;
-}
-
-/* ───────────────────────────────────────────
-   CARD SHINE & HOVER EFFECTS
-─────────────────────────────────────────── */
-.luxury-card-shine {
-  position: relative;
-  overflow: hidden;
-}
-
-.luxury-card-shine::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: linear-gradient(
-    45deg,
-    transparent 45%,
-    rgba(255, 255, 255, 0.04) 50%,
-    transparent 55%
-  );
-  transform: rotate(-45deg) translateY(-100%);
-  transition: transform 0.75s ease;
-  pointer-events: none;
-}
-
-.luxury-card-shine:hover::after {
-  transform: rotate(-45deg) translateY(100%);
-}
-
-/* ───────────────────────────────────────────
-   GLASSMORPHISM & LIGHTBOX
-─────────────────────────────────────────── */
-.glass-overlay {
-  background: rgba(11, 11, 11, 0.88);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.glass-modal {
-  background: rgba(18, 18, 18, 0.95);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(241, 241, 241, 0.1);
-}
-
-/* ───────────────────────────────────────────
-   REDUCED MOTION SUPPORT
-─────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -1,101 +1,78 @@
-import React from "react";
 import { motion } from "framer-motion";
-import { Crown, Sparkles, Clock, ShieldCheck, Users, Gem } from "lucide-react";
+import { Clock, Crown, Gem, PenTool, ShieldCheck, Users } from "lucide-react";
+import { Heading, Reveal } from "./ui/Reveal";
+import { STANDARDS } from "../data/content";
+import { fadeUp, stagger } from "../lib/motion";
 
-const STANDARDS = [
-  {
-    num: "01",
-    title: "PREMIUM GRADE MATERIALS",
-    desc: "Imported Italian marble, seasoned European oak, architectural brass profiles, and certified low-VOC finishes.",
-    icon: Crown,
-  },
-  {
-    num: "02",
-    title: "BESPOKE CUSTOMIZATION",
-    desc: "Zero cookie-cutter templates. Every layout, millwork detail, and fixture is drawn from scratch for your space.",
-    icon: Sparkles,
-  },
-  {
-    num: "03",
-    title: "RIGOROUS TIMELINE ADHERENCE",
-    desc: "Structured project management dashboards with weekly milestone audits ensure punctual handover without excuses.",
-    icon: Clock,
-  },
-  {
-    num: "04",
-    title: "TRANSPARENT COMMERCIALS",
-    desc: "Detailed bill of quantities with zero hidden markups. We optimize engineering value without sacrificing elegance.",
-    icon: ShieldCheck,
-  },
-  {
-    num: "05",
-    title: "TECHNICAL ARCHITECTURAL MASTERY",
-    desc: "Led by designer Vansh and structural engineer leads with extensive expertise in structural alterations and MEP networks.",
-    icon: Users,
-  },
-  {
-    num: "06",
-    title: "PROVEN FIVE-YEAR LEGACY",
-    desc: "Over 250 completed turnkey residences, penthouses, and corporate headquarters delivered across major Indian metros.",
-    icon: Gem,
-  },
+const ICONS = [Crown, PenTool, Clock, ShieldCheck, Users, Gem];
+
+// Each block gets its own surface, width and architectural line drawing.
+const BLOCKS = [
+  { box: "lg:col-span-7 bg-ink text-ivory", art: "arch" },
+  { box: "lg:col-span-5 bg-stone", art: "grid" },
+  { box: "lg:col-span-4 border border-ink/15", art: "steps" },
+  { box: "lg:col-span-4 bg-gold text-ink", art: "circle" },
+  { box: "lg:col-span-4 bg-stone", art: "corner" },
+  { box: "lg:col-span-12 bg-ink-deep text-ivory", art: "arches" },
 ];
+
+const ART = {
+  arch: <path d="M20 200V90a70 70 0 0 1 140 0v110M45 200V92a45 45 0 0 1 90 0v108M70 200V94a20 20 0 0 1 40 0v106" />,
+  grid: <path d="M0 50h200M0 100h200M0 150h200M50 0v200M100 0v200M150 0v200" />,
+  steps: <path d="M0 200h40v-40h40v-40h40V80h40V40h40" />,
+  circle: <path d="M100 10a90 90 0 1 0 .1 0M100 45a55 55 0 1 0 .1 0M10 100h180M100 10v180" />,
+  corner: <path d="M200 20H20v180M200 50H50v150M200 80H80v120" />,
+  arches: <path d="M0 200v-80a40 40 0 0 1 80 0v80M60 200V90a40 40 0 0 1 80 0v110M120 200V60a40 40 0 0 1 80 0v140" />,
+};
 
 export default function WhyChooseUs() {
   return (
-    <section id="why-choose-us" className="py-24 sm:py-32 bg-[#0b0b0b] relative overflow-hidden hairline-b">
-      <div className="max-w-[1400px] mx-auto px-6 sm:px-10 relative z-10">
-        
-        {/* Eyebrow & Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-16 sm:mb-20">
-          <div>
-            <span className="chapter-tag block mb-4">
-              ARCHITECTURAL STANDARDS
-            </span>
-            <h2 className="display-title text-3xl sm:text-5xl md:text-6xl text-white">
-              UNCOMPROMISING{" "}
-              <span className="text-copper-gradient font-light italic">
-                DISCIPLINE.
-              </span>
-            </h2>
+    <section id="why-choose-us" className="section">
+      <div className="shell">
+        <div className="grid items-end gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <Reveal as="p" className="eyebrow mb-8 text-gold-ink">Why choose us</Reveal>
+            <Heading className="text-ink" lines={["Uncompromising", <em key="em">discipline.</em>]} />
           </div>
-          <p className="text-xs sm:text-sm text-[#888] font-light max-w-md leading-relaxed">
-            We hold ourselves to rigorous standards of craftsmanship, fiscal integrity, and architectural precision from conception to commissioning.
-          </p>
+          <Reveal as="p" className="text-lg font-light lg:col-span-4">
+            Rigorous standards of craftsmanship, fiscal integrity and architectural precision, from concept to commissioning.
+          </Reveal>
         </div>
 
-        {/* 3x2 Grid with Precision Hairline Borders */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 hairline-t hairline-l">
-          {STANDARDS.map((std, idx) => {
-            const Icon = std.icon;
+        <motion.ul
+          variants={stagger(0.1)}
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, amount: 0.1 }}
+          className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-12"
+        >
+          {STANDARDS.map((item, i) => {
+            const Icon = ICONS[i];
+            const { box, art } = BLOCKS[i];
             return (
-              <motion.div
-                key={std.num}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.6, delay: idx * 0.08 }}
-                className="p-8 sm:p-10 hairline-r hairline-b bg-[#0b0b0b] hover:bg-[#121212] transition-colors group space-y-4"
-              >
+              <motion.li key={item.title} variants={fadeUp} className={`group relative flex min-h-72 flex-col justify-between gap-12 overflow-hidden p-7 sm:p-9 ${box}`}>
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 200 200"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="0.7"
+                  className="pointer-events-none absolute -right-6 -bottom-6 h-52 w-52 opacity-15 transition duration-700 ease-luxe group-hover:-translate-x-3 group-hover:-translate-y-3 group-hover:opacity-35"
+                >
+                  {ART[art]}
+                </svg>
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs font-semibold text-[#c49678]">
-                    {std.num}
-                  </span>
-                  <Icon size={16} className="text-[#666] group-hover:text-[#c49678] transition-colors" />
+                  <Icon size={26} strokeWidth={1.25} />
+                  <span className="text-xs tracking-[0.24em] opacity-70">0{i + 1}</span>
                 </div>
-
-                <h3 className="display-title text-base sm:text-lg text-white group-hover:text-[#c49678] transition-colors">
-                  {std.title}
-                </h3>
-
-                <p className="text-xs text-[#777] font-light leading-relaxed">
-                  {std.desc}
-                </p>
-              </motion.div>
+                <div className="relative">
+                  <h3 className="text-2xl font-light">{item.title}</h3>
+                  <p className="mt-3 max-w-md font-light opacity-80">{item.desc}</p>
+                </div>
+              </motion.li>
             );
           })}
-        </div>
-
+        </motion.ul>
       </div>
     </section>
   );

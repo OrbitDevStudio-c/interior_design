@@ -1,146 +1,96 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
-
-const TESTIMONIALS = [
-  {
-    name: "VIKRAM & SHALINI MALHOTRA",
-    location: "Alibaug Villa Residence",
-    role: "Private Villa Owners",
-    rating: 5,
-    review:
-      "Working with lead designer Vansh was a masterclass in collaboration. He transformed our coastal property into an architectural sanctuary. The execution was flawless, and the handover was delivered precisely on schedule.",
-  },
-  {
-    name: "ROHAN SEN",
-    location: "Bangalore HQ",
-    role: "Chief Executive, Synergy Tech",
-    rating: 5,
-    review:
-      "Our corporate headquarters demanded a delicate balance of brand prestige and deep operational acoustic focus. AURA Design Studio delivered biophilic layouts, custom boardroom tables, and private executive suites with zero compromises.",
-  },
-  {
-    name: "DR. ANANYA GOEL",
-    location: "Mumbai Penthouse",
-    role: "Obsidian Penthouse Owner",
-    rating: 5,
-    review:
-      "The Obsidian Penthouse exceeded every benchmark. The Italian charcoal marble, concealed profile lighting, and custom furniture look straight out of an architectural digest. Truly world-class execution by Vansh and the team.",
-  },
-  {
-    name: "KABIR & MEERA DEV",
-    location: "Delhi NCR Duplex",
-    role: "Private Duplex Owners",
-    rating: 5,
-    review:
-      "From the initial consultation to the white-glove handover, the professionalism was immaculate. The modular kitchen is an absolute chef's dream, and the double-height formal living salon is breathtaking.",
-  },
-];
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, Quote } from "lucide-react";
+import { Reveal } from "./ui/Reveal";
+import { useCarousel } from "../hooks/useCarousel";
+import { CONFIG, SAMPLE, TESTIMONIALS } from "../data/content";
+import { slide, swipeDirection } from "../lib/motion";
 
 export default function Testimonials() {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActive((prev) => (prev + 1) % TESTIMONIALS.length);
-    }, 8000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const t = TESTIMONIALS[active];
+  const [stopped, setStopped] = useState(false);
+  const [engaged, setEngaged] = useState(false);
+  const paused = stopped || engaged;
+  const { index, direction, go, jump } = useCarousel(TESTIMONIALS.length, { delay: 8000, paused });
+  const item = TESTIMONIALS[index];
 
   return (
-    <section id="testimonials" className="py-24 sm:py-32 bg-[#0b0b0b] relative overflow-hidden hairline-b">
-      <div className="max-w-[1200px] mx-auto px-6 sm:px-10 relative z-10">
-        
-        {/* Eyebrow */}
-        <div className="text-center mb-12 sm:mb-16">
-          <span className="chapter-tag block mb-3">
-            VOICES OF APPROVAL
-          </span>
-          <h2 className="display-title text-2xl sm:text-4xl text-white">
-            RESONATING{" "}
-            <span className="text-copper-gradient font-light italic">
-              TRUST
-            </span>
-          </h2>
-        </div>
-
-        {/* Testimonial Stage */}
-        <div className="relative min-h-[300px] flex items-center justify-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.6 }}
-              className="text-center max-w-3xl mx-auto space-y-8"
-            >
-              {/* Stars */}
-              <div className="flex items-center justify-center gap-1.5 text-[#c49678]">
-                {[...Array(t.rating)].map((_, i) => (
-                  <span key={i} className="text-xs">&bull;</span>
-                ))}
-                <span className="text-[10px] tracking-widest uppercase ml-2 text-[#888]">
-                  VERIFIED CLIENT COMMENDATION
-                </span>
-              </div>
-
-              {/* Quote Statement */}
-              <p className="text-base sm:text-xl md:text-2xl font-light text-[#e0e0e0] leading-relaxed italic">
-                "{t.review}"
+    <section id="testimonials" className="section" aria-labelledby="testimonials-title">
+      <div
+        className="shell"
+        aria-roledescription="carousel"
+        onPointerEnter={(e) => e.pointerType === "mouse" && setEngaged(true)}
+        onPointerLeave={() => setEngaged(false)}
+        onFocus={() => setEngaged(true)}
+        onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setEngaged(false)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(1);
+          if (e.key === "ArrowLeft") go(-1);
+        }}
+      >
+        <div className="grid gap-10 lg:grid-cols-12">
+          <Reveal className="lg:col-span-4">
+            <h2 id="testimonials-title" className="eyebrow text-gold-ink">Client voices</h2>
+            <Quote aria-hidden="true" size={72} strokeWidth={0.75} className="mt-10 text-gold" />
+            {SAMPLE.testimonials && (
+              <p className="mt-6 max-w-xs text-sm text-body/70">
+                Illustrative testimonials, written to show the experience we design for.
               </p>
+            )}
+            {CONFIG.googleReviewsUrl && (
+              <a href={CONFIG.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line mt-8 text-ink">
+                Read our Google reviews <ArrowUpRight size={15} />
+              </a>
+            )}
+          </Reveal>
 
-              {/* Attribution */}
-              <div className="space-y-1 hairline-t pt-6 max-w-xs mx-auto">
-                <h4 className="font-semibold text-xs tracking-[0.2em] uppercase text-white">
-                  {t.name}
-                </h4>
-                <p className="text-[10px] tracking-widest uppercase text-[#c49678]">
-                  {t.role} &bull; {t.location}
-                </p>
+          <div className="lg:col-span-8">
+            <div className="grid min-h-[24rem] overflow-hidden sm:min-h-[20rem]" aria-live={paused ? "polite" : "off"}>
+              <AnimatePresence initial={false} custom={direction}>
+                <motion.figure
+                  key={index}
+                  custom={direction}
+                  variants={slide}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  drag="x"
+                  dragConstraints={{ left: 0, right: 0 }}
+                  dragElastic={0.2}
+                  onDragEnd={(_, info) => {
+                    const step = swipeDirection(info);
+                    if (step) go(step);
+                  }}
+                  className="cursor-grab touch-pan-y [grid-area:1/1] active:cursor-grabbing"
+                >
+                  <blockquote className="font-heading text-2xl leading-relaxed font-light text-ink sm:text-3xl lg:text-4xl lg:leading-snug">
+                    {item.quote}
+                  </blockquote>
+                  <figcaption className="mt-8 border-l-2 border-gold pl-5">
+                    <p className="font-heading font-medium text-ink">{item.name}</p>
+                    <p className="text-sm text-body/70">{item.role} · {item.place}</p>
+                  </figcaption>
+                </motion.figure>
+              </AnimatePresence>
+            </div>
+
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-ink/15 pt-6">
+              <div className="flex">
+                {TESTIMONIALS.map((t, i) => (
+                  <button key={t.name} type="button" onClick={() => jump(i)} aria-label={`Show testimonial ${i + 1}`} aria-current={i === index ? "true" : undefined} className="group px-1.5 py-4">
+                    <span className="block h-0.5 w-5 bg-ink/20 transition-all duration-500 ease-luxe group-aria-[current=true]:w-12 group-aria-[current=true]:bg-gold" />
+                  </button>
+                ))}
               </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* Carousel Indicator & Controls */}
-        <div className="flex items-center justify-center gap-6 mt-12">
-          <button
-            onClick={() => setActive((prev) => (prev - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)}
-            aria-label="Previous testimonial"
-            className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-[#c49678] hover:text-[#c49678] transition-colors cursor-pointer bg-transparent"
-          >
-            <ChevronLeft size={16} />
-          </button>
-
-          <div className="flex items-center gap-2">
-            {TESTIMONIALS.map((_, i) => (
-              <button
-                key={i}
-                onClick={() => setActive(i)}
-                aria-label={`Jump to review ${i + 1}`}
-                className="p-2 cursor-pointer bg-transparent border-none"
-              >
-                <span
-                  className={`block h-[1px] transition-all duration-300 ${
-                    i === active ? "w-6 bg-[#c49678]" : "w-2 bg-white/20"
-                  }`}
-                />
-              </button>
-            ))}
+              <div className="flex gap-2 text-ink">
+                <button type="button" className="icon-btn" onClick={() => go(-1)} aria-label="Previous testimonial"><ArrowLeft size={16} /></button>
+                <button type="button" className="icon-btn" onClick={() => setStopped((s) => !s)} aria-label={stopped ? "Play testimonials" : "Pause testimonials"}>
+                  {stopped ? <Play size={15} /> : <Pause size={15} />}
+                </button>
+                <button type="button" className="icon-btn" onClick={() => go(1)} aria-label="Next testimonial"><ArrowRight size={16} /></button>
+              </div>
+            </div>
           </div>
-
-          <button
-            onClick={() => setActive((prev) => (prev + 1) % TESTIMONIALS.length)}
-            aria-label="Next testimonial"
-            className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-white hover:border-[#c49678] hover:text-[#c49678] transition-colors cursor-pointer bg-transparent"
-          >
-            <ChevronRight size={16} />
-          </button>
         </div>
-
       </div>
     </section>
   );
